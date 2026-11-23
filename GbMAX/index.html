@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Diagnóstico de proyecto | GbMAX · HummingX BI</title>
+  <meta name="description" content="Formulario de diagnóstico para GbMAX: internet 100% en línea.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="./jspdf.umd.min.js?v=2"></script>
+  <style>
+    :root{--bg:#f6f6f7;--panel:#fff;--field:#fafafa;--line:#e3e3e6;--ink:#111113;--soft:#5f6168;--red:#d7141a;--black:#111113;--danger:#c62828}
+    *{box-sizing:border-box;min-width:0}
+    body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 'Inter',sans-serif;min-height:100vh}
+    button,input,textarea{font:inherit}
+    .top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .top-in{max-width:760px;margin:auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:600;color:var(--ink)}
+    .brand img{width:26px;height:26px;object-fit:contain}
+    .counter{font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums}
+    .progress{height:3px;background:var(--line)}.progress i{display:block;height:100%;width:0;background:var(--red);transition:width .35s}
+    main{max-width:760px;margin:auto;padding:0 24px 64px}
+    .hero{text-align:center;padding:36px 12px 24px}
+    .client-logo{width:min(220px,60%);margin:0 auto 14px;display:block}
+    .client-logo.is-missing{display:none}
+    .hero h1{font:700 24px/1.2 'Exo 2',sans-serif;margin:0 0 8px}
+    .hero p{max-width:520px;margin:auto;color:var(--soft)}
+    .hero .time{margin-top:10px;font-size:13px}
+    .step{display:none;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--black);border-radius:6px;padding:28px 30px 24px}
+    .step.active{display:block;animation:rise .3s ease}
+    @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.step.active{animation:none}}
+    .step-head{border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:2px}
+    .step-no{font-size:12px;font-weight:600;color:var(--red)}
+    .step h2{font:700 22px/1.2 'Exo 2',sans-serif;margin:4px 0 0}
+    .q{padding:18px 0;border-bottom:1px solid #efeff1}.q:last-of-type{border-bottom:0}
+    .label{display:block;font-weight:600;margin-bottom:9px}
+    .hint{font-size:13px;color:var(--soft);margin:-4px 0 10px}
+    .req{color:var(--red)}
+    input[type=text],input[type=email],input[type=tel],textarea{width:100%;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:4px;padding:11px 12px;font-size:16px;outline:none;transition:border .2s,box-shadow .2s}
+    textarea{min-height:84px;resize:vertical}
+    input::placeholder,textarea::placeholder{color:#9a9ca3}
+    input:focus,textarea:focus{border-color:var(--black);background:#fff;box-shadow:0 0 0 3px rgba(17,17,19,.08)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .options{display:flex;flex-wrap:wrap;gap:8px}
+    .options label{border:1px solid var(--line);padding:9px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;background:#fff;color:var(--ink);font-size:14px;border-radius:4px;transition:border-color .15s,background .15s}
+    .options label:hover{border-color:#b9bbc1}
+    .options label:has(input:checked){border-color:var(--red);background:#fff4f4}
+    .options input{accent-color:var(--red)}
+    input.other{margin-top:9px;font-size:14px;padding:9px 12px}
+    .q-error{color:var(--danger);font-size:13px;margin-top:8px;display:none}.q.invalid .q-error{display:block}.q.invalid .options label{border-color:#f0b4b4}
+    .budget{display:flex;align-items:center;gap:16px}.budget input{flex:1;accent-color:var(--red);height:28px}.budget output{min-width:110px;text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}.budget-scale{display:flex;justify-content:space-between;color:var(--soft);font-size:12px;margin-top:2px}
+    .badge{font-size:12px;font-weight:400;color:var(--soft);margin-left:4px}
+    .nav{display:flex;justify-content:space-between;gap:12px;padding-top:20px}
+    .btn{border:1px solid var(--black);background:var(--black);color:#fff;padding:12px 20px;cursor:pointer;font-weight:600;border-radius:4px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+    .btn:hover{background:var(--red);border-color:var(--red)}
+    .btn.secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+    .btn.secondary:hover{border-color:var(--ink);background:#fff;color:var(--ink)}
+    .btn:disabled{opacity:.45;cursor:not-allowed}
+    .finish{background:#f6f6f7;padding:14px 16px;margin:18px 0;color:var(--soft);font-size:14px;border-left:3px solid var(--red)}
+    .summary{margin-top:10px}
+    .summary-sec{font-size:12px;font-weight:600;color:var(--red);padding:16px 0 4px}
+    .summary-row{display:grid;grid-template-columns:42% 58%;gap:15px;padding:10px 0;border-bottom:1px solid #efeff1}
+    .summary-row b{font-size:13px;color:var(--soft);font-weight:500}
+    .summary-row span{white-space:pre-wrap}
+    .summary-row .empty{color:#9a9ca3;font-style:italic}
+    .summary-row small{display:block;color:var(--soft);font-size:13px;margin-top:3px}
+    .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .completion{text-align:center;padding:20px 8px 8px}
+    .completion-logos{display:flex;justify-content:center;align-items:center;gap:24px;margin:6px auto 20px}
+    .completion-logos img{height:64px;width:auto;object-fit:contain;display:block}
+    .completion h2{margin:0 0 10px}
+    .completion p{max-width:480px;margin:0 auto 18px;color:var(--soft)}
+    .completion .actions{justify-content:center}
+    .note{font-size:13px;color:var(--soft);margin-top:12px}
+    .footer{text-align:center;color:var(--soft);font-size:12px;padding-top:26px}.footer a{color:var(--ink)}
+    @media(max-width:620px){main{padding-left:12px;padding-right:12px}.top-in{padding:10px 14px}.hero{padding:26px 8px 18px}.step{padding:22px 16px}.grid{grid-template-columns:1fr}.nav{flex-direction:column-reverse}.nav .btn{width:100%}.summary-row{grid-template-columns:1fr;gap:3px}.actions .btn{width:100%}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="top-in"><div class="brand"><img src="logo-hummingx.png" alt="HummingX BI">HummingX BI · Diagnóstico</div><span id="counter" class="counter">1 / 6</span></div><div class="progress"><i id="progressFill"></i></div></header>
+  <main>
+    <section class="hero">
+      <img class="client-logo" src="logo-cliente.png" alt="GbMAX · Máxima velocidad" onerror="this.classList.add('is-missing')">
+      <h1>Diagnóstico de proyecto · GbMAX</h1>
+      <p>Queremos entender cómo se imaginan GbMAX para diseñar su propuesta.</p>
+      <p class="time">Tiempo estimado: 5 minutos</p>
+    </section>
+
+    <form id="form" novalidate></form>
+    <div class="footer">Diagnóstico confidencial preparado por <a href="https://hummingxbi.com" target="_blank" rel="noopener">HummingX BI</a> · <span id="year"></span></div>
+  </main>
+
+  <script>
+  /* =========================================================================
+     CUESTIONARIO — fuente única de verdad.
+     El formulario, el resumen en pantalla y el PDF se generan desde aquí,
+     así el PDF siempre lleva la pregunta exacta, el tipo y TODAS las opciones
+     que se ofrecieron (elegidas y no elegidas).
+     tipos: text | email | tel | textarea | radio (una opción) | checkbox (varias)
+     otro: true  -> agrega un campo libre "algo más / otra idea"
+     ========================================================================= */
+  const SECTIONS = [
+    { id:'ustedes', title:'Ustedes y GbMAX', qs:[
+      {row:[
+        {name:'nombre', type:'text', label:'Su nombre (quien responde)', required:true, ph:'Nombre completo'},
+        {name:'rol', type:'text', label:'Su puesto o rol en la empresa', required:true, ph:'Ej. Dirección, administración'}
+      ]},
+      {row:[
+        {name:'whatsapp', type:'tel', label:'Su WhatsApp', required:true, ph:'10 dígitos'},
+        {name:'email', type:'email', label:'Su correo', required:true, ph:'correo@dominio.com'}
+      ]},
+      {name:'razon_social', type:'radio', required:true, label:'Legalmente, GbMAX será:', options:['Una empresa nueva','Parte de Visión ASA','Aún no lo definimos']},
+      {name:'meta_clientes', type:'radio', required:true, label:'¿Cuántos clientes esperan en el primer año?', options:['Menos de 200','200 a 500','500 a 1,000','Más de 1,000','No lo sabemos']},
+      {name:'zonas', type:'text', required:true, label:'¿En qué localidades venderán al arrancar?', ph:'Ej. Huamantla y Apizaco'},
+      {name:'cliente_ideal', type:'checkbox', required:true, label:'¿A quién quieren venderle?', options:['Hogares','Estudiantes y home office','Pequeños negocios','Zonas sin otra opción de internet'], otro:true},
+      {name:'diferencia', type:'textarea', required:true, label:'Además del precio, ¿por qué los elegirían a ustedes?', ph:'Ej. contratar sin ir a sucursal, instalación rápida...'},
+      {name:'lanzamiento', type:'radio', required:true, label:'¿Cuándo les gustaría lanzar?', options:['En 1 mes','En 1 a 2 meses','En 3 meses o más','Sin fecha']},
+    ]},
+    { id:'cliente', title:'El cliente en línea', qs:[
+      {name:'recorrido', type:'textarea', required:true, label:'¿Cómo se imaginan que un cliente nuevo contrata desde la página, paso a paso?', ph:'Ej. revisa cobertura, elige plan, paga, le agendan la instalación...'},
+      {name:'cobertura', type:'radio', required:true, label:'¿Cómo revisaría el cliente si hay cobertura?', options:['Con su código postal','Eligiendo su localidad','Marcando su ubicación en un mapa','Lo confirma un asesor'], otro:true},
+      {name:'agenda_instalacion', type:'radio', required:true, label:'¿Cómo se agendaría la instalación?', options:['El cliente elige fecha en línea','Nosotros lo contactamos','Por el bot de WhatsApp'], otro:true},
+      {name:'costo_instalacion', type:'radio', required:true, label:'¿La instalación tiene costo?', options:['Sí, se paga al contratar','Sí, se le paga al técnico','No, es gratis','Depende del plan'], otro:true},
+      {name:'requisitos', type:'checkbox', required:true, label:'¿Qué documentos o datos solicitan al contratar?', options:['INE','Comprobante de domicilio','Ubicación','Solo nombre y teléfono'], otro:true},
+      {name:'portal_funciones', type:'checkbox', required:true, label:'En su portal, el cliente podría:', options:['Ver su plan','Pagar su mensualidad','Descargar comprobantes','Pedir factura','Reportar fallas','Cambiar de plan','Domiciliar su pago'], otro:true},
+      {name:'medios_pago', type:'checkbox', required:true, label:'¿Cómo quieren recibir pagos?', options:['Tarjeta','OXXO','Transferencia SPEI','Mercado Pago','PayPal','Cargo automático mensual'], otro:true},
+      {name:'factura', type:'radio', required:true, label:'¿Emiten facturas a sus clientes?', options:['Sí','Solo a negocios','No']},
+      {name:'falta_pago', type:'radio', required:true, label:'Si un cliente no paga a tiempo:', options:['Se suspende al vencer','Tiene días de tolerancia','Alguien lo revisa antes']},
+    ]},
+    { id:'tecnico', title:'Su sistema y su red', qs:[
+      {name:'sistema_actual', type:'text', required:true, label:'¿Qué sistema usan hoy para administrar clientes y cobros?', ph:'Nombre del sistema o "no sé"'},
+      {name:'sistema_gbmax', type:'radio', required:true, label:'Para GbMAX prefieren:', options:['Usar el mismo sistema','Que todo viva en el nuevo portal','Que nos recomienden']},
+      {name:'activacion', type:'radio', required:true, label:'Hoy, el internet de un cliente se activa o suspende:', options:['Automático desde el sistema','Manual, en el equipo de red','No lo sé']},
+      {name:'tecnologia', type:'checkbox', required:true, label:'¿Qué servicios venderá GbMAX?', options:['Internet inalámbrico','Fibra óptica','Televisión (a futuro)'], otro:true},
+      {name:'contacto_tecnico', type:'text', required:true, label:'¿Quién de su equipo nos puede resolver dudas técnicas sobre su red?', ph:'Nombre y WhatsApp'},
+    ]},
+    { id:'canales', title:'WhatsApp y página', qs:[
+      {name:'numero_wa', type:'radio', required:true, label:'¿Ya tienen un número exclusivo para el WhatsApp de GbMAX?', options:['Sí','Lo vamos a conseguir','Necesitamos orientación']},
+      {name:'bot_funciones', type:'checkbox', required:true, label:'El bot de WhatsApp debería:', options:['Dar planes y precios','Validar cobertura','Recibir solicitudes de contratación','Recibir comprobantes de pago','Enviar recordatorios de pago','Levantar reportes de falla','Pasar con una persona'], otro:true},
+      {name:'automatizacion_previa', type:'text', required:true, label:'Ya intentaron automatizar sus mensajes: ¿qué no funcionó?', ph:'En pocas palabras'},
+      {name:'web_secciones', type:'checkbox', required:true, label:'La página debería tener:', options:['Planes y precios','Buscador de cobertura','Contratar en línea','Acceso al portal','Botón de WhatsApp','Preguntas frecuentes'], otro:true},
+      {name:'dominio', type:'radio', required:true, label:'¿Ya tienen dominio web?', options:['Sí','No','No sé qué es'], otro:true, otroLabel:'Dominio', otroPh:'Si ya lo tienen, escríbanlo (ej. gbmax.com.mx)'},
+    ]},
+    { id:'cierre', title:'Para cerrar', qs:[
+      {name:'equipo', type:'checkbox', required:true, label:'¿Con qué personal operará GbMAX?', options:['Personal propio que ya tenemos','El mismo equipo de Visión ASA','Vamos a contratar personal nuevo','Aún no lo definimos'], otro:true},
+      {name:'usuarios_sistema', type:'checkbox', required:true, label:'Del lado de GbMAX, ¿quiénes usarían el sistema?', options:['Dirección','Ventas','Cobranza','Soporte y técnicos'], otro:true},
+      {name:'tablero', type:'checkbox', required:true, label:'En un tablero del negocio les gustaría ver:', options:['Altas por mes','Clientes activos y suspendidos','Pagos y morosidad','Fallas por zona','Ingresos del mes'], otro:true},
+      {name:'inversion', type:'range', required:true, label:'Inversión que tienen en mente', min:10000, max:150000, step:5000, value:40000, skip:'Preferimos esperar la propuesta'},
+      {name:'comentarios', type:'textarea', label:'¿Alguna duda, detalle o idea que quieran agregar?', ph:'Opcional'},
+    ]},
+  ];
+
+  /* ---------- helpers ---------- */
+  const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const money=n=>'$'+Number(n).toLocaleString('es-MX');
+  const flatQs=sec=>sec.qs.flatMap(q=>q.row?q.row:[q]);
+
+  function fieldHtml(q){
+    const req=q.required?' <span class="req">*</span>':'';
+    const hint=q.hint?`<p class="hint">${esc(q.hint)}</p>`:'';
+    let inner='';
+    if(['text','email','tel'].includes(q.type)) inner=`<input type="${q.type}" name="${q.name}" ${q.required?'required':''} placeholder="${esc(q.ph||'')}">`;
+    else if(q.type==='range') inner=`<div class="budget"><input type="range" name="${q.name}" min="${q.min}" max="${q.max}" step="${q.step}" value="${q.value}"><output data-for="${q.name}"></output></div><div class="budget-scale"><span>${money(q.min)}</span><span>${money(q.max)} o más</span></div><div class="options" style="margin-top:12px"><label><input type="checkbox" name="${q.name}_skip" value="${esc(q.skip)}"> ${esc(q.skip)}</label></div>`;
+    else if(q.type==='textarea') inner=`<textarea name="${q.name}" ${q.required?'required':''} placeholder="${esc(q.ph||'')}"></textarea>`;
+    else {
+      inner=`<div class="options">${q.options.map(o=>`<label><input type="${q.type}" name="${q.name}" value="${esc(o)}"> ${esc(o)}</label>`).join('')}</div>`;
+      if(q.otro) inner+=`<input type="text" class="other" name="${q.name}_otro" placeholder="${esc(q.otroPh||'Otra idea (opcional)')}">`;
+      if(q.required) inner+=`<p class="q-error">Elijan al menos una opción o escriban su respuesta.</p>`;
+    }
+    const badge=q.type==='checkbox'?'<span class="badge">(pueden elegir varias)</span>':'';
+    return `<label class="label">${esc(q.label)}${req}${badge}</label>${hint}${inner}`;
+  }
+
+  /* ---------- render ---------- */
+  const form=document.getElementById('form');
+  form.innerHTML=SECTIONS.map((s,i)=>`
+    <section class="step${i===0?' active':''}">
+      <div class="step-head"><span class="step-no">Sección ${i+1} de ${SECTIONS.length}</span><h2>${esc(s.title)}</h2></div>
+      ${s.qs.map(q=>q.row?`<div class="q grid">${q.row.map(r=>`<div>${fieldHtml(r)}</div>`).join('')}</div>`:`<div class="q" data-q="${q.name}">${fieldHtml(q)}</div>`).join('')}
+      <div class="nav">${i===0?'<span></span>':'<button class="btn secondary" type="button" data-prev>← Atrás</button>'}<button class="btn" type="button" data-next>${i===SECTIONS.length-1?'Revisar respuestas →':'Continuar →'}</button></div>
+    </section>`).join('')+`
+    <section class="step">
+      <div id="reviewContent">
+        <div class="step-head"><span class="step-no">Último paso</span><h2>Revisen y descarguen</h2></div>
+        <div id="summary" class="summary"></div>
+        <div class="finish">Sus respuestas solo se usarán para preparar la propuesta de GbMAX.</div>
+        <div class="actions"><button class="btn" type="button" id="downloadBtn">Descargar PDF</button><button class="btn secondary" type="button" data-prev>← Editar respuestas</button></div>
+        <p id="status" class="note">Descarguen el documento y envíenlo por WhatsApp como archivo.</p>
+      </div>
+      <div id="completion" class="completion" hidden>
+        <div class="completion-logos"><img src="logo-hummingx.png" alt="HummingX BI"><img src="logo-cliente.png" alt="GbMAX"></div>
+        <h2>¡Gracias!</h2>
+        <p>Envíennos el PDF por WhatsApp y con él preparamos la propuesta para la siguiente reunión.</p>
+        <div class="actions"><button class="btn" type="button" id="downloadAgainBtn">Volver a descargar PDF</button><a class="btn secondary" id="whatsappBtn" href="#" target="_blank" rel="noopener">Abrir WhatsApp</a><button class="btn secondary" type="button" id="editBtn">Editar respuestas</button></div>
+        <p class="note">Adjunten el PDF descargado en el chat de WhatsApp.</p>
+      </div>
+    </section>`;
+
+  /* ---------- deslizador de inversión ---------- */
+  form.querySelectorAll('input[type=range]').forEach(r=>{
+    const q=SECTIONS.flatMap(flatQs).find(x=>x.name===r.name), out=form.querySelector(`output[data-for="${r.name}"]`), skip=form.querySelector(`[name="${r.name}_skip"]`);
+    const upd=()=>{const n=Number(r.value);out.textContent=n>=q.max?`${money(q.max)} o más`:money(n);r.disabled=skip.checked;out.style.opacity=skip.checked?.35:1};
+    r.addEventListener('input',upd);skip.addEventListener('change',upd);upd();
+  });
+
+  /* ---------- navegación ---------- */
+  const steps=[...document.querySelectorAll('.step')], total=steps.length; let current=0;
+  function setStep(n){current=Math.max(0,Math.min(total-1,n));steps.forEach((s,i)=>s.classList.toggle('active',i===current));document.getElementById('counter').textContent=`${current+1} / ${total}`;document.getElementById('progressFill').style.width=`${(current+1)/total*100}%`;window.scrollTo({top:0,behavior:'smooth'});if(current===total-1)renderSummary()}
+  const QMAP=Object.fromEntries(SECTIONS.flatMap(flatQs).map(q=>[q.name,q]));
+  function validate(){
+    // Recorre las preguntas en orden y se detiene en la primera sin responder
+    for(const box of steps[current].querySelectorAll('.q')){
+      const q=QMAP[box.dataset.q];
+      if(q&&q.required&&(q.type==='radio'||q.type==='checkbox')){
+        if(answer(q).empty){box.classList.add('invalid');box.scrollIntoView({behavior:'smooth',block:'center'});return false}
+        continue;
+      }
+      for(const el of box.querySelectorAll('input[required],textarea[required]')){
+        el.value=el.value.trim();
+        if(!el.checkValidity()){el.reportValidity();return false}
+      }
+    }
+    return true;
+  }
+  form.addEventListener('change',e=>{const box=e.target.closest('.q.invalid');if(box&&!answer(QMAP[box.dataset.q]).empty)box.classList.remove('invalid')});
+  form.addEventListener('input',e=>{const box=e.target.closest('.q.invalid');if(box&&!answer(QMAP[box.dataset.q]).empty)box.classList.remove('invalid')});
+  document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validate())setStep(current+1)}));
+  document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>setStep(current-1)));
+  setStep(0);
+
+  /* ---------- lectura de respuestas ---------- */
+  function answer(q){
+    if(q.type==='radio'||q.type==='checkbox'){
+      const chosen=[...form.querySelectorAll(`[name="${q.name}"]:checked`)].map(x=>x.value);
+      const notChosen=q.options.filter(o=>!chosen.includes(o));
+      const otro=q.otro?(form.querySelector(`[name="${q.name}_otro"]`).value.trim()):'';
+      return {chosen,notChosen,otro,empty:!chosen.length&&!otro};
+    }
+    if(q.type==='range'){
+      const skip=form.querySelector(`[name="${q.name}_skip"]`).checked, n=Number(form.querySelector(`[name="${q.name}"]`).value);
+      return {text:skip?q.skip:(n>=q.max?`${money(q.max)} MXN o más`:`${money(n)} MXN`),empty:false};
+    }
+    const v=(form.querySelector(`[name="${q.name}"]`).value||'').trim();
+    return {text:v,empty:!v};
+  }
+  function collect(){
+    return SECTIONS.map((s,si)=>({n:si+1,title:s.title,items:flatQs(s).map((q,qi)=>({num:`${si+1}.${qi+1}`,q,a:answer(q)}))}));
+  }
+
+  function renderSummary(){
+    document.getElementById('summary').innerHTML=collect().map(sec=>`<div class="summary-sec">${sec.n}. ${esc(sec.title)}</div>`+sec.items.map(({q,a})=>{
+      let val;
+      if(a.empty) val='<span class="empty">Sin respuesta</span>';
+      else if(a.text!==undefined) val=esc(a.text);
+      else val=esc(a.chosen.join(', ')||'')+(a.otro?`<small>${esc(q.otroLabel||'Comentario')}: ${esc(a.otro)}</small>`:'');
+      return `<div class="summary-row"><b>${esc(q.label)}</b><span>${val}</span></div>`;
+    }).join('')).join('');
+  }
+
+  /* ---------- PDF ---------- */
+  function loadImage(url){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=url})}
+  function fileName(){return `diagnostico_gbmax_${(answer({name:'nombre',type:'text'}).text||'cliente').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'_')}.pdf`}
+
+  async function makePdf(){
+    const PDF=window.jspdf?.jsPDF; if(!PDF) return null;
+    const doc=new PDF({unit:'mm',format:'a4'}), M=16, W=210-M*2, BOTTOM=280, LH=4.6;
+    let y=14;
+    const newPage=()=>{doc.addPage();y=18};
+    const ensure=h=>{if(y+h>BOTTOM)newPage()};
+    const write=(txt,{size=10,bold=false,color=[30,30,30],indent=0,gap=0}={})=>{
+      doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor(...color);
+      const lines=doc.splitTextToSize(String(txt),W-indent);
+      for(const line of lines){ensure(LH);doc.text(line,M+indent,y);y+=LH*(size/10)}
+      y+=gap;
+    };
+
+    // Encabezado con logos
+    const imgH=await loadImage('logo-hummingx.png'), imgC=await loadImage('logo-cliente.png');
+    if(imgH) doc.addImage(imgH,'PNG',M,y,14,14);
+    if(imgC){const h=14,w=h*imgC.naturalWidth/imgC.naturalHeight;doc.addImage(imgC,'PNG',210-M-w,y,w,h)}
+    y+=26;
+    write('Diagnóstico de proyecto',{size:18,bold:true,color:[17,17,17]});
+    write('GbMAX · preparado por HummingX BI',{size:11,color:[90,90,90]});
+    write(`Fecha: ${new Date().toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'})}`,{size:10,color:[90,90,90],gap:3});
+    doc.setDrawColor(227,20,27);doc.setLineWidth(1.2);doc.line(M,y,210-M,y);y+=7;
+
+    for(const sec of collect()){
+      ensure(16);
+      y+=2;doc.setFillColor(17,17,17);doc.rect(M,y-4.5,W,7.5,'F');
+      doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(255,255,255);doc.text(`${sec.n}. ${sec.title.toUpperCase()}`,M+3,y+0.5);
+      y+=9;
+      for(const {num,q,a} of sec.items){
+        ensure(14);
+        write(`${num}  ${q.label}`,{size:10,bold:true,color:[17,17,17]});
+        if(a.empty){write('Sin respuesta',{size:10,color:[150,150,150],indent:6})}
+        else if(a.text!==undefined){write(a.text,{size:10,color:[35,35,35],indent:6})}
+        else{
+          if(a.chosen.length) write(a.chosen.join(', '),{size:10,color:[35,35,35],indent:6});
+          if(a.otro) write(`${q.otroLabel||'Comentario'}: ${a.otro}`,{size:10,color:[35,35,35],indent:6});
+        }
+        y+=4;
+      }
+    }
+
+    const pages=doc.getNumberOfPages();
+    for(let i=1;i<=pages;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(120,120,120);doc.text('Documento confidencial · GbMAX · HummingX BI · hummingxbi.com',M,289);doc.text(`${i} / ${pages}`,210-M,289,{align:'right'})}
+    return doc;
+  }
+
+  function showCompletion(){
+    document.getElementById('reviewContent').hidden=true;document.getElementById('completion').hidden=false;
+    document.getElementById('whatsappBtn').href=`https://wa.me/525587734356?text=${encodeURIComponent('Hola, les comparto el diagnóstico de GbMAX. Adjunto el PDF con nuestras respuestas.')}`;
+  }
+  async function download(){
+    const status=document.getElementById('status'),button=document.getElementById('downloadBtn');
+    if(button)button.disabled=true;if(status)status.textContent='Preparando su PDF...';
+    try{
+      const doc=await makePdf();if(!doc)throw new Error('jsPDF no cargó');
+      const blob=doc.output('blob'),a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),500);
+      showCompletion();
+    }catch(e){console.error('Error al generar PDF:',e);if(status)status.textContent='No se pudo generar el PDF. Recarguen la página e inténtenlo de nuevo.'}
+    finally{if(button)button.disabled=false}
+  }
+  document.getElementById('downloadBtn').addEventListener('click',download);
+  document.getElementById('downloadAgainBtn').addEventListener('click',download);
+  document.getElementById('editBtn').addEventListener('click',()=>{document.getElementById('completion').hidden=true;document.getElementById('reviewContent').hidden=false;setStep(SECTIONS.length-1)});
+  document.getElementById('year').textContent=new Date().getFullYear();
+  </script>
+</body>
+</html>
