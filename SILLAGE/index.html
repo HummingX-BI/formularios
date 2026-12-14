@@ -85,7 +85,7 @@
       <img class="client-logo" src="logo-cliente.png" alt="SILLAGE MX" onerror="this.classList.add('is-missing')">
       <h1>Cuéntanos cómo te imaginas tu página</h1>
       <p>Con tus respuestas definimos qué tan amplia será y qué debe llevar. Casi todo es de elegir opciones.</p>
-      <p class="time">Tiempo estimado: 5 minutos</p>
+      <p class="time">Tiempo estimado: 5 minutos. Tus respuestas se guardan solas en este navegador.</p>
     </section>
 
     <form id="form" novalidate></form>
@@ -197,7 +197,7 @@
 
   /* ---------- navegación ---------- */
   const steps=[...document.querySelectorAll('.step')], total=steps.length; let current=0;
-  function setStep(n){current=Math.max(0,Math.min(total-1,n));steps.forEach((s,i)=>s.classList.toggle('active',i===current));document.getElementById('counter').textContent=`${current+1} / ${total}`;document.getElementById('progressFill').style.width=`${(current+1)/total*100}%`;window.scrollTo({top:0,behavior:'smooth'});if(current===total-1)renderSummary()}
+  function setStep(n){current=Math.max(0,Math.min(total-1,n));steps.forEach((s,i)=>s.classList.toggle('active',i===current));document.getElementById('counter').textContent=`${current+1} / ${total}`;document.getElementById('progressFill').style.width=`${(current+1)/total*100}%`;window.scrollTo({top:0,behavior:'smooth'});if(current===total-1)renderSummary();save()}
   const QMAP=Object.fromEntries(SECTIONS.flatMap(flatQs).map(q=>[q.name,q]));
   function validate(){
     // Recorre las preguntas en orden y se detiene en la primera sin responder
@@ -218,7 +218,24 @@
   form.addEventListener('input',e=>{const box=e.target.closest('.q.invalid');if(box&&!answer(QMAP[box.dataset.q]).empty)box.classList.remove('invalid')});
   document.querySelectorAll('[data-next]').forEach(b=>b.addEventListener('click',()=>{if(validate())setStep(current+1)}));
   document.querySelectorAll('[data-prev]').forEach(b=>b.addEventListener('click',()=>setStep(current-1)));
-  setStep(0);
+
+  /* ---------- guardado automático (solo en el navegador de quien responde) ---------- */
+  const KEY='cuestionario_sillage_v1';
+  const fields=()=>[...form.querySelectorAll('input[name],textarea[name]')];
+  function save(){
+    const v={};
+    fields().forEach(el=>{if(el.type==='radio'||el.type==='checkbox'){if(el.checked)(v[el.name]=v[el.name]||[]).push(el.value)}else if(el.value)v[el.name]=el.value});
+    try{localStorage.setItem(KEY,JSON.stringify({v,step:current}))}catch(e){}
+  }
+  function restore(){
+    try{
+      const d=JSON.parse(localStorage.getItem(KEY));if(!d||!d.v)return 0;
+      fields().forEach(el=>{const x=d.v[el.name];if(el.type==='radio'||el.type==='checkbox')el.checked=Array.isArray(x)&&x.includes(el.value);else if(typeof x==='string')el.value=x});
+      return Number.isInteger(d.step)?d.step:0;
+    }catch(e){return 0}
+  }
+  form.addEventListener('input',save);form.addEventListener('change',save);
+  setStep(restore());
 
   /* ---------- lectura de respuestas ---------- */
   function answer(q){
